@@ -295,6 +295,20 @@
     color: #efd498; font-size: 14px; letter-spacing: 1.5px; text-transform: uppercase;
   }
 
+
+  .hud-btn svg.hud-ico, .btn-secondary svg.hud-ico {
+    width: 15px; height: 15px; stroke: #e6c47a; fill: none; stroke-width: 1.85;
+    stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; margin-right: 5px;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.55));
+  }
+  .rank-medal svg { width: 40px; height: 40px; filter: drop-shadow(0 3px 10px rgba(218,176,84,0.55)); }
+  @keyframes medalPop {
+    0% { transform: scale(0.55) rotate(-12deg); opacity: 0; }
+    65% { transform: scale(1.08) rotate(3deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .rank-banner.reveal { animation: medalPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
 </style>
 </head>
 <body>
@@ -317,7 +331,7 @@
   <div class="title-footer">
     <div class="title-cta-row">
       <button id="btn-start" class="btn-gold">Examine Cabinet</button>
-      <button id="btn-title-chapters" class="btn-secondary">🏛️ Chapters (3)</button>
+      <button id="btn-title-chapters" class="btn-secondary"><svg class="hud-ico" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><polygon points="12 3 2 9 22 9" fill="rgba(230,196,122,0.2)"/></svg>Chapters (3)</button>
     </div>
     <button id="btn-reset-progress" class="btn-ghost-danger hidden">Reset Saved Progress</button>
     <div class="title-hint">Drag to orbit · Click brass markers · Press M to mute</div>
@@ -328,10 +342,10 @@
 <div id="hud" class="hidden">
   <div class="hud-top">
     <div class="hud-right">
-      <button id="btn-chapters" class="hud-btn" title="Curator's Study Chapters">🏛️ Chapters</button>
-      <button id="btn-journal" class="hud-btn" title="Open Journal">📖 Journal<span class="kbd-hint"> (J)</span></button>
-      <button id="btn-hint" class="hud-btn" title="Get Hint">💡 Hint<span class="kbd-hint"> (H)</span></button>
-      <button id="btn-quality" class="hud-btn" title="Graphics Quality">⚙ Med</button>
+      <button id="btn-chapters" class="hud-btn" title="Curator's Study Chapters"><svg class="hud-ico" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><polygon points="12 3 2 9 22 9" fill="rgba(230,196,122,0.2)"/></svg>Chapters</button>
+      <button id="btn-journal" class="hud-btn" title="Open Journal"><svg class="hud-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="rgba(230,196,122,0.16)"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="16" y2="11"/></svg>Journal<span class="kbd-hint"> (J)</span></button>
+      <button id="btn-hint" class="hud-btn" title="Get Hint"><svg class="hud-ico" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" fill="rgba(230,196,122,0.2)"/></svg>Hint<span class="kbd-hint"> (H)</span></button>
+      <button id="btn-quality" class="hud-btn" title="Graphics Quality"><svg class="hud-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span id="quality-label">Med</span></button>
       <button id="btn-mute" class="hud-btn" title="Toggle Audio (M)" aria-label="Toggle Audio">
         <svg id="icon-sound-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="rgba(230,196,122,0.22)"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
         <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="rgba(157,139,107,0.18)"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
@@ -400,7 +414,7 @@
     <p id="comp-date" class="j-date">Curator's Final Letter</p>
     <p id="comp-quote"></p>
     <div id="comp-rank-banner" class="rank-banner">
-      <div id="comp-rank-medal" class="rank-medal">🥇</div>
+      <div id="comp-rank-medal" class="rank-medal"></div>
       <div class="rank-info">
         <div id="comp-rank-title" class="rank-title">Gold · Grand Curator</div>
         <div id="comp-rank-sub" class="rank-sub">Solved without hints with swift mastery</div>
@@ -412,7 +426,7 @@
       <div><span id="stat-hints" class="stat-val">0</span><span class="stat-lbl">Hints Used</span></div>
     </div>
     <div class="modal-actions">
-      <button id="btn-comp-chapters" class="btn-secondary">🏛️ Chapters</button>
+      <button id="btn-comp-chapters" class="btn-secondary"><svg class="hud-ico" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><polygon points="12 3 2 9 22 9" fill="rgba(230,196,122,0.2)"/></svg>Chapters</button>
       <button id="btn-replay" class="btn-secondary">Replay</button>
       <button id="btn-next-chapter" class="btn-gold">Next Chapter →</button>
     </div>
