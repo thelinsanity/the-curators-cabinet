@@ -587,6 +587,38 @@
   .r5-corner.bl { left: 7px; bottom: 7px; transform: scaleY(-1); }
   .r5-corner.br { right: 7px; bottom: 7px; transform: scale(-1); }
   @media (max-width: 720px) { .r5-corner { width: 40px; height: 40px; } }
+
+  /* ===================== ROUND 5b — reviewer fixes ===================== */
+  .btn-ad, .modal-card .btn-ad, .ch-actions .btn-ad {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    color: #f8ecc9; border: 1px solid rgba(222,178,96,0.9); border-radius: 2px;
+    background:
+      linear-gradient(115deg, rgba(255,226,160,0) 32%, rgba(255,226,160,0.12) 48%, rgba(255,226,160,0) 62%),
+      linear-gradient(180deg, #1b5242 0%, #10352a 100%);
+    box-shadow: inset 0 1px 0 rgba(255,236,190,0.32), inset 0 -2px 0 rgba(0,0,0,0.5), inset 0 0 0 2px rgba(8,24,18,0.6), inset 0 0 0 3px rgba(214,170,86,0.28), 0 4px 14px rgba(0,0,0,0.55);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.85); font-weight: normal; letter-spacing: 1px;
+    clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  }
+  .btn-ad:hover, .modal-card .btn-ad:hover { filter: brightness(1.16); box-shadow: inset 0 1px 0 rgba(255,236,190,0.45), inset 0 -2px 0 rgba(0,0,0,0.5), inset 0 0 0 2px rgba(8,24,18,0.6), inset 0 0 0 3px rgba(240,206,132,0.6), 0 0 18px rgba(236,184,90,0.4), 0 4px 14px rgba(0,0,0,0.55); }
+  .btn-ad svg, .btn-ad svg.hud-ico, .modal-card .btn-ad svg {
+    width: 15px; height: 15px; flex-shrink: 0; display: inline-block; margin-right: 0; vertical-align: middle;
+    stroke: #f0d38e;
+  }
+  .ch-actions .btn-ad { font-size: 12px; padding: 10px 8px; min-height: 44px; letter-spacing: 0.6px; }
+
+  /* Completion footer: one centered row, clear of corner flourishes */
+  #completion-screen .modal-card { max-width: 580px; padding-bottom: 40px; }
+  #completion-screen .modal-actions { justify-content: center; flex-wrap: nowrap; gap: 10px; margin-bottom: 4px; }
+  #completion-screen .modal-actions button { white-space: nowrap; flex: 0 0 auto; padding-left: 16px; padding-right: 16px; font-size: 13px; letter-spacing: 1px; }
+  /* Hub / Journal / Hint: centered Close button with clearance from corner flourishes */
+  #chapter-hub-modal .modal-actions, #journal-modal .modal-actions, #hint-modal .modal-actions { justify-content: center; padding: 0 48px; margin-bottom: 6px; }
+  #chapter-hub-modal .modal-card, #journal-modal .modal-card, #hint-modal .modal-card { padding-bottom: 34px; }
+  @media (max-width: 520px) {
+    #completion-screen .modal-card { padding-left: 18px; padding-right: 18px; padding-bottom: 58px; }
+    #completion-screen .modal-actions { gap: 6px; }
+    #completion-screen .modal-actions button { padding-left: 9px; padding-right: 9px; font-size: 11.5px; letter-spacing: 0.4px; min-width: 0; }
+    #chapter-hub-modal .modal-actions, #journal-modal .modal-actions, #hint-modal .modal-actions { padding: 0 30px; }
+  }
 </style>
 </head>
 <body>
@@ -640,7 +672,7 @@
 
   <div class="hud-bottom is-empty">
     <div id="inventory-slots"></div>
-    <button id="btn-lens" class="hud-btn hidden"><svg viewBox="0 0 24 24" fill="none" stroke="#e6c47a" stroke-width="1.8" class="hud-ico" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.2" fill="rgba(230,196,122,0.16)"/><path d="M15.2 15.2 21 21"/></svg><span id="lens-btn-label">Smoked-Glass Lens</span><span class="kbd-hint"> (L)</span></button>
+    <button id="btn-lens" class="hud-btn hidden"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e6c47a" stroke-width="1.8" class="hud-ico" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.2" fill="rgba(230,196,122,0.16)"/><path d="M15.2 15.2 21 21"/></svg><span id="lens-btn-label">Smoked-Glass Lens</span><span class="kbd-hint"> (L)</span></button>
   </div>
 </div>
 
@@ -678,7 +710,7 @@
     <p id="hint-text"></p>
     <div id="hint-upgrade-box" class="hint-upgrade-box hidden">
       <div id="hint-upgrade-note" style="font-size:13px; color:#cdeee0;">Need a clearer clue?</div>
-      <button id="btn-hint-reward" class="btn-ad"><svg viewBox="0 0 24 24" fill="none" stroke="#e6c47a" stroke-width="1.8" class="hud-ico" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" fill="rgba(230,196,122,0.16)"/><polygon points="10 9 15.5 12 10 15" fill="#e6c47a"/></svg>Watch Ad for Deeper Hint</button>
+      <button id="btn-hint-reward" class="btn-ad"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e6c47a" stroke-width="1.8" class="hud-ico" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" fill="rgba(230,196,122,0.16)"/><polygon points="10 9 15.5 12 10 15" fill="#e6c47a"/></svg>Watch Ad for Deeper Hint</button>
     </div>
     <div class="modal-actions">
       <button id="btn-close-hint" class="hud-btn">Close (Esc)</button>
