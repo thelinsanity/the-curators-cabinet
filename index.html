@@ -337,6 +337,256 @@
     .hud-right #btn-mute svg { width: 15px; height: 15px; }
     .hud-right #btn-quality { flex: 0 0 auto; padding: 0 7px; }
   }
+
+  /* ===================== ROUND 5 — Antique "The Room"-style UI theme sync ===================== */
+  :root {
+    --r5-fret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e8c47c' stroke-width='1.5' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 62V22C3 11 11 3 22 3h40'/%3E%3Cpath d='M8 62V24c0-9 7-16 16-16h38' stroke-width='0.8' opacity='0.75'/%3E%3Cpath d='M13 44V27h9v-9h9v-6h17'/%3E%3Cpath d='M13 44h8v8h-8z'/%3E%3Cpath d='M22 34h6v6h-6z' opacity='0.85'/%3E%3Cpath d='M36 18v-5h12' opacity='0.85'/%3E%3Cpath d='M13 52c6 0 9 3 9 9' stroke-width='1'/%3E%3Cpath d='M52 13c0 6 3 9 9 9' stroke-width='1'/%3E%3C/g%3E%3Cpath d='M13 13l3.2 3.2-3.2 3.2-3.2-3.2z' fill='%23f2d28c'/%3E%3C/svg%3E");
+    --r5-hair: linear-gradient(90deg, transparent 0%, rgba(214,170,86,0.15) 12%, rgba(240,206,132,0.95) 50%, rgba(214,170,86,0.15) 88%, transparent 100%);
+  }
+
+  /* --- 3. Top-left chapter title: borderless embossed gold serif + fading engraved rule --- */
+  #view-label.hud-pill {
+    position: relative; background: none; border: none; box-shadow: none; backdrop-filter: none;
+    padding: 6px 4px 9px; min-height: 40px;
+    font-family: Georgia, "Times New Roman", serif; font-size: 15px; letter-spacing: 1.6px;
+    color: #f1d28e;
+    text-shadow: 0 1px 0 rgba(255,236,190,0.28), 0 -1px 0 rgba(40,22,6,0.85), 0 2px 10px rgba(0,0,0,0.95), 0 0 18px rgba(0,0,0,0.7);
+  }
+  #view-label.hud-pill::after {
+    content: ""; position: absolute; left: 2px; right: 2px; bottom: 2px; height: 1px;
+    background: var(--r5-hair); opacity: 0.9;
+  }
+  #view-label.hud-pill::before {
+    content: ""; position: absolute; left: 50%; bottom: -0.5px; width: 5px; height: 5px; margin-left: -2.5px;
+    transform: rotate(45deg); background: #f0cd84; box-shadow: 0 0 6px rgba(240,200,110,0.7);
+  }
+
+  /* --- 3. Back button: sculpted beveled lacquer & brass plaque --- */
+  #btn-back.hud-btn {
+    position: relative; border-radius: 2px; color: #f6e2b4; letter-spacing: 1px;
+    border: 1px solid rgba(214,170,86,0.85);
+    background:
+      linear-gradient(115deg, rgba(255,226,160,0.0) 30%, rgba(255,226,160,0.16) 46%, rgba(255,226,160,0.0) 60%),
+      linear-gradient(180deg, #3a2418 0%, #24140e 48%, #160c08 100%);
+    box-shadow: inset 0 1px 0 rgba(255,226,160,0.42), inset 0 -2px 0 rgba(0,0,0,0.55), inset 0 0 0 2px rgba(20,10,6,0.7), inset 0 0 0 3px rgba(214,170,86,0.35), 0 4px 14px rgba(0,0,0,0.65);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+    clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+    transition: filter 0.18s ease, box-shadow 0.18s ease;
+  }
+  #btn-back.hud-btn:hover {
+    filter: brightness(1.18);
+    box-shadow: inset 0 1px 0 rgba(255,236,190,0.6), inset 0 -2px 0 rgba(0,0,0,0.55), inset 0 0 0 2px rgba(20,10,6,0.7), inset 0 0 0 3px rgba(240,206,132,0.7), 0 0 18px rgba(236,184,90,0.45), 0 4px 14px rgba(0,0,0,0.65);
+  }
+
+  /* --- 3. Unified top-right antique toolbar --- */
+  .hud-right {
+    position: relative; gap: 0; padding: 2px 6px;
+    border-radius: 3px;
+    background:
+      linear-gradient(180deg, rgba(255,226,160,0.10) 0%, rgba(255,226,160,0) 40%),
+      linear-gradient(180deg, #2e1d15 0%, #1d110c 55%, #120a07 100%);
+    border-top: 1px solid rgba(236,198,118,0.85);
+    border-bottom: 1px solid rgba(168,124,56,0.85);
+    border-left: 1px solid rgba(196,150,74,0.55);
+    border-right: 1px solid rgba(196,150,74,0.55);
+    box-shadow: inset 0 1px 0 rgba(255,232,176,0.22), inset 0 -1px 0 rgba(0,0,0,0.6), inset 0 0 14px rgba(0,0,0,0.45), 0 6px 20px rgba(0,0,0,0.65);
+    backdrop-filter: blur(6px);
+  }
+  .hud-right::before, .hud-right::after {
+    content: ""; position: absolute; width: 7px; height: 7px; pointer-events: none;
+    border-color: #f0cd84; border-style: solid; opacity: 0.9;
+  }
+  .hud-right::before { left: 2px; top: 2px; border-width: 1.5px 0 0 1.5px; }
+  .hud-right::after { right: 2px; bottom: 2px; border-width: 0 1.5px 1.5px 0; }
+  .hud-right .hud-btn {
+    position: relative; background: transparent; border: none; border-radius: 0; box-shadow: none; backdrop-filter: none;
+    color: #f2ddb2; text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+    transition: color 0.18s ease, text-shadow 0.18s ease, background 0.18s ease;
+  }
+  .hud-right .hud-btn + .hud-btn::before {
+    content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(226,184,104,0.75) 30%, rgba(226,184,104,0.75) 70%, transparent);
+  }
+  .hud-right .hud-btn:hover {
+    background: radial-gradient(ellipse at 50% 60%, rgba(236,184,90,0.26) 0%, rgba(236,184,90,0.08) 55%, transparent 80%);
+    color: #fff1cc; text-shadow: 0 0 10px rgba(255,206,110,0.75), 0 1px 2px rgba(0,0,0,0.85);
+  }
+  .hud-right .hud-btn.active {
+    background: radial-gradient(ellipse at 50% 60%, rgba(80,220,170,0.26) 0%, transparent 78%);
+    border: none; box-shadow: none; color: #c4ffea;
+  }
+
+  /* --- 2. Borderless floating context prompt & narrative toast --- */
+  #context-banner, #toast {
+    background: linear-gradient(90deg, transparent 0%, rgba(12,7,5,0.80) 20%, rgba(12,7,5,0.80) 80%, transparent 100%);
+    border: none; border-radius: 0; box-shadow: none; backdrop-filter: none;
+    font-family: Georgia, "Times New Roman", serif;
+    color: #f8e9c8;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 0 3px rgba(0,0,0,0.9);
+    letter-spacing: 0.6px;
+  }
+  #context-banner { padding: 12px 64px 13px; font-size: 14.5px; font-style: italic; color: #f6e3bb; }
+  #toast { padding: 12px 60px 13px; font-size: 14px; min-width: min(420px, 92vw); }
+  #context-banner::before, #toast::before,
+  #context-banner::after, #toast::after {
+    content: ""; position: absolute; left: 14%; right: 14%; height: 1px; pointer-events: none;
+    background: var(--r5-hair);
+  }
+  #context-banner { position: absolute; }
+  #context-banner::before, #toast::before { top: 3px; }
+  #context-banner::after, #toast::after { bottom: 3px; }
+  /* tiny center diamond accents sitting on the hairlines */
+  #context-banner, #toast { isolation: isolate; }
+  #context-banner .r5-dia, #toast .r5-dia { display: none; }
+
+  /* --- 1. Relic rail (populated inventory) --- */
+  .hud-bottom.is-empty { display: none !important; }
+  .hud-bottom {
+    position: absolute; gap: 6px; padding: 8px 26px;
+    border: none; border-radius: 0;
+    clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+    background:
+      linear-gradient(90deg, rgba(246,214,140,0.0), rgba(246,214,140,0.95) 10%, rgba(246,214,140,0.95) 90%, rgba(246,214,140,0.0)) top / 100% 2px no-repeat,
+      linear-gradient(90deg, rgba(196,146,64,0.0), rgba(196,146,64,0.9) 10%, rgba(196,146,64,0.9) 90%, rgba(196,146,64,0.0)) bottom / 100% 2px no-repeat,
+      linear-gradient(90deg, rgba(214,170,86,0.0), rgba(214,170,86,0.55) 14%, rgba(214,170,86,0.55) 86%, rgba(214,170,86,0.0)) top 4px / 100% 1px no-repeat,
+      linear-gradient(90deg, rgba(214,170,86,0.0), rgba(214,170,86,0.45) 14%, rgba(214,170,86,0.45) 86%, rgba(214,170,86,0.0)) bottom 4px / 100% 1px no-repeat,
+      radial-gradient(ellipse at 50% 0%, rgba(150,98,40,0.45) 0%, transparent 70%),
+      linear-gradient(180deg, #3a2216 0%, #24130c 55%, #170c08 100%);
+    box-shadow: inset 0 2px 3px rgba(255,220,150,0.14), inset 0 -3px 6px rgba(0,0,0,0.6), inset 0 0 18px rgba(0,0,0,0.5), 0 10px 30px rgba(0,0,0,0.8);
+    filter: drop-shadow(0 0 0.6px rgba(226,184,104,0.9));
+  }
+  .inv-slot {
+    position: relative; border-radius: 2px; padding: 6px 14px;
+    border: 1px solid rgba(190,146,72,0.55);
+    background: linear-gradient(180deg, rgba(52,32,20,0.95) 0%, rgba(28,17,11,0.95) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,226,160,0.22), inset 0 -1px 0 rgba(0,0,0,0.6), inset 0 0 0 2px rgba(12,7,5,0.55);
+    clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+    color: #f3dfb6; letter-spacing: 0.4px;
+    transition: box-shadow 0.18s ease, background 0.18s ease, color 0.18s ease;
+  }
+  .inv-slot:hover {
+    border-color: rgba(236,196,112,0.85);
+    background: linear-gradient(180deg, rgba(74,46,24,0.95) 0%, rgba(38,22,13,0.95) 100%);
+  }
+  .inv-slot.selected {
+    border-color: #f6d68a; color: #fff6dc;
+    background:
+      radial-gradient(ellipse at 50% 110%, rgba(255,196,90,0.55) 0%, rgba(255,180,70,0.18) 45%, transparent 75%),
+      linear-gradient(180deg, #5a3a18 0%, #3a2410 100%);
+    box-shadow: inset 0 1px 0 rgba(255,236,190,0.55), inset 0 0 12px rgba(255,196,90,0.45), 0 0 18px rgba(255,190,80,0.6), 0 0 36px rgba(255,170,60,0.28);
+    text-shadow: 0 0 8px rgba(255,210,120,0.6);
+  }
+  .hud-bottom #btn-lens {
+    border-radius: 2px; border: 1px solid rgba(190,146,72,0.55); background: linear-gradient(180deg, rgba(52,32,20,0.95), rgba(28,17,11,0.95));
+    clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  }
+
+  /* --- 4. Heirloom-framed modals --- */
+  .modal-card, .ad-sim-card {
+    position: relative; border-radius: 3px; border: 1px solid rgba(226,184,104,0.9);
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(120,76,34,0.42) 0%, rgba(60,36,18,0.18) 38%, transparent 70%),
+      radial-gradient(ellipse at 50% 50%, #241511 0%, #170d0a 62%, #0e0806 100%);
+    box-shadow:
+      inset 0 0 0 4px rgba(14,8,6,0.9),
+      inset 0 0 0 5px rgba(214,170,86,0.62),
+      inset 0 0 0 6px rgba(14,8,6,0.6),
+      inset 0 0 60px rgba(0,0,0,0.55),
+      0 22px 60px rgba(0,0,0,0.92), 0 0 40px rgba(201,156,74,0.16);
+    padding: 30px 34px 26px;
+  }
+  .modal-card::before, .modal-card::after, .ad-sim-card::before, .ad-sim-card::after {
+    content: ""; position: absolute; width: 54px; height: 54px; pointer-events: none; z-index: 2;
+    background: var(--r5-fret) center / contain no-repeat;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.8));
+  }
+  .modal-card::before, .ad-sim-card::before { left: 7px; top: 7px; }
+  .modal-card::after, .ad-sim-card::after { right: 7px; top: 7px; transform: scaleX(-1); }
+  .modal-card { background-clip: padding-box; }
+  .modal-card h2 {
+    text-align: center; border-bottom: none; position: relative; padding: 0 28px 14px; margin-bottom: 14px;
+    color: #f6dfae; letter-spacing: 1.4px;
+    text-shadow: 0 1px 0 rgba(255,236,190,0.22), 0 2px 8px rgba(0,0,0,0.9);
+  }
+  .modal-card h2::after {
+    content: ""; position: absolute; left: 12%; right: 12%; bottom: 2px; height: 1px; background: var(--r5-hair);
+  }
+  #journal-modal .modal-card {
+    background:
+      radial-gradient(ellipse at 50% 20%, rgba(255,236,196,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 50%, #3a2a1a 0%, #2a1c11 65%, #1d130b 100%);
+    color: #f1dfbd;
+  }
+  #journal-modal .j-box {
+    background: linear-gradient(180deg, rgba(232,206,150,0.16), rgba(210,176,112,0.10));
+    border-left: 2px solid #d4a854; box-shadow: inset 0 0 0 1px rgba(214,170,86,0.22);
+  }
+  /* Embossed beveled brass CTA buttons inside modals */
+  .modal-card .btn-gold, .modal-card .btn-secondary, .modal-card .hud-btn, .modal-card .btn-ad, .modal-card .ch-actions button {
+    position: relative; border-radius: 2px; overflow: hidden;
+    clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+    text-shadow: 0 1px 0 rgba(255,240,200,0.35);
+    transition: filter 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+  }
+  .modal-card .btn-gold, .modal-card .ch-actions .btn-gold {
+    color: #1c1006; border: 1px solid #f4d58e;
+    background: linear-gradient(180deg, #f0cf86 0%, #c89a45 42%, #9a6c24 58%, #c79a48 100%);
+    box-shadow: inset 0 1px 0 rgba(255,246,214,0.75), inset 0 -2px 0 rgba(70,42,10,0.55), inset 0 0 0 2px rgba(120,80,24,0.35), 0 4px 14px rgba(0,0,0,0.6);
+  }
+  .modal-card .btn-secondary, .modal-card .hud-btn, .modal-card .ch-actions .btn-secondary {
+    color: #f6e2b4; border: 1px solid rgba(222,178,96,0.85);
+    background:
+      linear-gradient(115deg, rgba(255,226,160,0) 32%, rgba(255,226,160,0.14) 48%, rgba(255,226,160,0) 62%),
+      linear-gradient(180deg, #3c261a 0%, #261610 50%, #170d09 100%);
+    box-shadow: inset 0 1px 0 rgba(255,226,160,0.38), inset 0 -2px 0 rgba(0,0,0,0.55), inset 0 0 0 2px rgba(18,10,6,0.65), 0 4px 12px rgba(0,0,0,0.55);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+  }
+  .modal-card .btn-gold:hover, .modal-card .btn-secondary:hover, .modal-card .hud-btn:hover, .modal-card .ch-actions button:hover {
+    filter: brightness(1.14); transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 rgba(255,246,214,0.7), inset 0 -2px 0 rgba(0,0,0,0.45), 0 0 18px rgba(236,184,90,0.45), 0 6px 16px rgba(0,0,0,0.6);
+  }
+  .modal-card .stats-row {
+    border: none; border-radius: 0; background: rgba(255,215,130,0.05);
+    box-shadow: inset 0 1px 0 rgba(214,170,86,0.45), inset 0 -1px 0 rgba(214,170,86,0.35);
+  }
+  .modal-card .rank-banner { border-radius: 2px; }
+  .chapter-card {
+    position: relative; border-radius: 2px; border: 1px solid rgba(206,162,82,0.5);
+    background: radial-gradient(ellipse at 50% 0%, rgba(110,70,30,0.30), transparent 65%), linear-gradient(180deg, #221410 0%, #140c09 100%);
+    box-shadow: inset 0 0 0 3px rgba(12,7,5,0.7), inset 0 0 0 4px rgba(206,162,82,0.28), inset 0 0 30px rgba(0,0,0,0.5);
+    padding: 18px 16px;
+  }
+  .chapter-card.active-ch { border-color: #f0cd84; box-shadow: inset 0 0 0 3px rgba(12,7,5,0.7), inset 0 0 0 4px rgba(240,205,132,0.55), 0 0 20px rgba(240,198,102,0.28); }
+
+  @media (max-width: 720px) {
+    #view-label.hud-pill { font-size: 13px; letter-spacing: 1px; padding: 4px 4px 8px; min-height: 32px; }
+    #context-banner { padding: 10px 36px 11px; font-size: 12.5px; }
+    #toast { padding: 10px 34px 11px; font-size: 12.5px; }
+    .modal-card { padding: 26px 20px 20px; }
+    .modal-card::before, .modal-card::after { width: 40px; height: 40px; }
+    .hud-bottom { padding: 5px 14px; }
+  }
+  @media (max-width: 520px) {
+    .hud-right { gap: 0; padding: 1px 4px; }
+    .hud-right .hud-btn { padding: 0 6px; }
+  }
+  @media (max-height: 600px) and (min-width: 721px) {
+    .modal-card { padding: 22px 26px 18px; }
+    .modal-card::before, .modal-card::after { width: 42px; height: 42px; }
+  }
+
+  /* center diamond accents on the caption hairlines */
+  #context-banner, #toast {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0l5 5-5 5-5-5z' fill='%23f2d28c'/%3E%3C/svg%3E") center top 0.5px / 7px 7px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0l5 5-5 5-5-5z' fill='%23f2d28c'/%3E%3C/svg%3E") center bottom 0.5px / 7px 7px no-repeat,
+      linear-gradient(90deg, transparent 0%, rgba(12,7,5,0.80) 20%, rgba(12,7,5,0.80) 80%, transparent 100%);
+  }
+  /* bottom fretwork corners: .r5-corner spans (top corners use ::before/::after) */
+  .r5-corner { position: absolute; width: 54px; height: 54px; pointer-events: none; z-index: 2; background: var(--r5-fret) center / contain no-repeat; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.8)); }
+  .r5-corner.bl { left: 7px; bottom: 7px; transform: scaleY(-1); }
+  .r5-corner.br { right: 7px; bottom: 7px; transform: scale(-1); }
+  @media (max-width: 720px) { .r5-corner { width: 40px; height: 40px; } }
 </style>
 </head>
 <body>
@@ -388,10 +638,8 @@
   <div id="context-banner" class="hidden"></div>
   <div id="toast"></div>
 
-  <div class="hud-bottom">
-    <div id="inventory-slots">
-      <div class="inv-empty">No items collected yet</div>
-    </div>
+  <div class="hud-bottom is-empty">
+    <div id="inventory-slots"></div>
     <button id="btn-lens" class="hud-btn hidden"><svg viewBox="0 0 24 24" fill="none" stroke="#e6c47a" stroke-width="1.8" class="hud-ico" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.2" fill="rgba(230,196,122,0.16)"/><path d="M15.2 15.2 21 21"/></svg><span id="lens-btn-label">Smoked-Glass Lens</span><span class="kbd-hint"> (L)</span></button>
   </div>
 </div>
@@ -399,6 +647,7 @@
 <!-- Curator's Study 3-Chapter Hub Modal -->
 <div id="chapter-hub-modal" class="modal-backdrop hidden">
   <div class="modal-card wide">
+    <span class="r5-corner bl" aria-hidden="true"></span><span class="r5-corner br" aria-hidden="true"></span>
     <h2>Curator's Study — 3-Cabinet Anthology</h2>
     <p style="font-size:13.5px; color:#d5c19c; margin-bottom:10px;">Unlock each historic cabinet by completing the previous chapter, or watch a short ad to unlock early. Progress saves automatically.</p>
     <div id="chapter-grid" class="chapter-grid"></div>
@@ -411,6 +660,7 @@
 <!-- Curator's Journal Modal -->
 <div id="journal-modal" class="modal-backdrop hidden">
   <div class="modal-card">
+    <span class="r5-corner bl" aria-hidden="true"></span><span class="r5-corner br" aria-hidden="true"></span>
     <h2 id="journal-title">Curator's Journal — Nhật Ký Cụ Đồ</h2>
     <div id="journal-content"></div>
     <div class="modal-actions">
@@ -422,6 +672,7 @@
 <!-- Monetized 3-Tier Hint Modal (Tier 1 Free, Tier 2 & 3 Rewarded Ad) -->
 <div id="hint-modal" class="modal-backdrop hidden">
   <div class="modal-card">
+    <span class="r5-corner bl" aria-hidden="true"></span><span class="r5-corner br" aria-hidden="true"></span>
     <h2 id="hint-tier">Tier 1 — Subtle Nudge</h2>
     <div id="hint-badge" class="hint-badge">Tier 1 · Free Hint</div>
     <p id="hint-text"></p>
@@ -439,6 +690,7 @@
 <div id="completion-screen" class="modal-backdrop hidden celebrate">
   <div id="celebrate-layer" aria-hidden="true"></div>
   <div class="modal-card">
+    <span class="r5-corner bl" aria-hidden="true"></span><span class="r5-corner br" aria-hidden="true"></span>
     <h2 id="comp-title">The Imperial Jade Seal — Ngọc Ấn Gia Truyền</h2>
     <p id="comp-date" class="j-date">Curator's Final Letter</p>
     <p id="comp-quote"></p>
