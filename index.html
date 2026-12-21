@@ -5,6 +5,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>The Curator's Cabinet — 3-Chapter Escape Anthology</title>
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #0c0a0b; font-family: Georgia, "Times New Roman", serif; color: #f4e6c8; }
@@ -267,6 +268,33 @@
   .aaa-load-bar { width: 260px; height: 4px; background: rgba(255,235,190,0.14); border-radius: 3px; overflow: hidden; }
   #aaa-load-fill { width: 6%; height: 100%; background: linear-gradient(90deg, #b88838, #f2d288); transition: width 0.15s ease; }
   #aaa-load-msg { font-size: 12px; letter-spacing: 1px; color: #c7b494; }
+
+  /* Antique-Brass SVG Mute Icon & Quality Toggle */
+  #btn-mute { padding: 0 11px; display: inline-flex; align-items: center; justify-content: center; }
+  #btn-mute svg { width: 17px; height: 17px; stroke: #e6c47a; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6)); }
+  #btn-mute.is-muted svg { stroke: #9d8b6b; opacity: 0.78; }
+  #btn-quality { font-size: 12px; letter-spacing: 0.4px; color: #e2c484; }
+
+  /* Curator Rank Medal Badge on Completion */
+  .rank-banner {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    margin: 12px auto 14px; padding: 10px 18px; border-radius: 10px;
+    background: linear-gradient(135deg, rgba(212,175,92,0.16), rgba(40,26,14,0.75));
+    border: 1px solid rgba(212,175,92,0.48);
+    box-shadow: inset 0 1px 0 rgba(255,232,170,0.22), 0 4px 16px rgba(0,0,0,0.35);
+  }
+  .rank-medal { font-size: 28px; line-height: 1; filter: drop-shadow(0 2px 6px rgba(212,175,92,0.45)); }
+  .rank-info { text-align: left; }
+  .rank-title { font-size: 15px; font-weight: 700; letter-spacing: 0.6px; color: #f6d88c; }
+  .rank-sub { font-size: 11.5px; color: #cdb894; margin-top: 2px; }
+
+  /* Brief Chapter Lazy-Load Spinner */
+  #chapter-loading {
+    position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center;
+    background: rgba(10, 8, 7, 0.78); backdrop-filter: blur(4px);
+    color: #efd498; font-size: 14px; letter-spacing: 1.5px; text-transform: uppercase;
+  }
+
 </style>
 </head>
 <body>
@@ -303,7 +331,11 @@
       <button id="btn-chapters" class="hud-btn" title="Curator's Study Chapters">🏛️ Chapters</button>
       <button id="btn-journal" class="hud-btn" title="Open Journal">📖 Journal<span class="kbd-hint"> (J)</span></button>
       <button id="btn-hint" class="hud-btn" title="Get Hint">💡 Hint<span class="kbd-hint"> (H)</span></button>
-      <button id="btn-mute" class="hud-btn" title="Toggle Audio (M)">🔊</button>
+      <button id="btn-quality" class="hud-btn" title="Graphics Quality">⚙ Med</button>
+      <button id="btn-mute" class="hud-btn" title="Toggle Audio (M)" aria-label="Toggle Audio">
+        <svg id="icon-sound-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="rgba(230,196,122,0.22)"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="rgba(157,139,107,0.18)"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
     </div>
     <div class="hud-left">
       <button id="btn-back" class="hud-btn hidden">← Back</button>
@@ -367,6 +399,13 @@
     <h2 id="comp-title">The Imperial Jade Seal — Ngọc Ấn Gia Truyền</h2>
     <p id="comp-date" class="j-date">Curator's Final Letter</p>
     <p id="comp-quote"></p>
+    <div id="comp-rank-banner" class="rank-banner">
+      <div id="comp-rank-medal" class="rank-medal">🥇</div>
+      <div class="rank-info">
+        <div id="comp-rank-title" class="rank-title">Gold · Grand Curator</div>
+        <div id="comp-rank-sub" class="rank-sub">Solved without hints with swift mastery</div>
+      </div>
+    </div>
     <div class="stats-row">
       <div><span id="stat-time" class="stat-val">0m 00s</span><span class="stat-lbl">Time</span></div>
       <div><span id="stat-best" class="stat-val">--</span><span class="stat-lbl">Best Time</span></div>
@@ -380,23 +419,10 @@
   </div>
 </div>
 
-<!-- Simulated Ad Overlay (for local / offline / non-CrazyGames testing) -->
-<div id="ad-sim-overlay" class="hidden">
-  <div class="ad-sim-card">
-    <div class="ad-sim-eyebrow">Sponsor Intermission</div>
-    <div id="ad-sim-title" class="ad-sim-title">Unlocking Reward...</div>
-    <div class="ad-sim-bar"><div id="ad-sim-fill" class="ad-sim-fill"></div></div>
-  </div>
+<!-- Brief Chapter Lazy-Load Overlay -->
+<div id="chapter-loading" class="hidden">Preparing Next Cabinet…</div>
 </div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "./vendor/three/lib/three.module.js",
-    "three/addons/": "./vendor/three/addons/"
-  }
-}
-</script>
-<script type="module" src="js/aaa-assets.js"></script>
+<script defer src="js/app.bundle.js"></script>
 </body>
 </html>
