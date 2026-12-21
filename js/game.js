@@ -184,7 +184,7 @@
       const container = document.getElementById("canvas-wrap");
       this.scene = new THREE.Scene();
       this.scene.background = new THREE.Color(0x0c0a0b);
-      this.scene.fog = new THREE.FogExp2(0x0c0a0b, 0.075);
+      this.scene.fog = new THREE.FogExp2(0x130e0c, 0.026);
 
       this.camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 45);
       this.updateCameraProjection();
@@ -196,7 +196,7 @@
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      this.renderer.toneMappingExposure = 0.96;
+      this.renderer.toneMappingExposure = 1.12;
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
       container.appendChild(this.renderer.domElement);
 
@@ -222,7 +222,7 @@
         this.ssaoPass.output = SSAOPass.OUTPUT.Default;
         this.composer.addPass(this.ssaoPass);
 
-        this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.18, 0.35, 0.98);
+        this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.20, 0.38, 0.92);
         this.composer.addPass(this.bloomPass);
 
         const outputPass = new OutputPass();

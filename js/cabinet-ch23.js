@@ -50,7 +50,8 @@
       this.addContactShadow(group, -2.32, 0.45, 0.46, 0.46, 0.76, 0.004);
       group.add(oilLamp);
     }
-    const lanternGlow = new THREE.PointLight(0xffcf82, 0.85, 6.8, 1.7);
+    this.addCandleFlame(group, -2.32, 1.17, 0.45, 1.25);
+    const lanternGlow = new THREE.PointLight(0xffcf82, 1.45, 7.8, 1.55);
     lanternGlow.position.set(-2.32, 0.85, 0.45);
     group.add(lanternGlow);
 
@@ -88,7 +89,7 @@
 
     const mag = AAA.placeModel("magnifying_glass_01", {
       targetMaxDim: 0.62, x: -2.28, y: 0.004, z: -0.35, localRotX: Math.PI / 2, rotY: 0.85,
-      glassOverride: true, glassTint: 0x8cc8e8, glassOpacity: 0.55
+      envMapIntensity: 1.45
     });
     if (mag) {
       this.addContactShadow(group, -2.42, -0.42, 0.34, 0.24, 0.65, 0.004);
@@ -99,6 +100,20 @@
   proto.buildCh2Astrolabe = function() {
     this.cabinet = new THREE.Group();
     this.scene.add(this.cabinet);
+
+    // Mount sculpted Blender octagonal crown cornice, finials & beveled plinth molding
+    const ch2Crown = window.AAA_ASSETS ? window.AAA_ASSETS.getBakedGLB("cabinet_ch2_crown_filigree") : null;
+    if (ch2Crown) {
+      const m2 = { Ch2_Ebony: this.mats.ebony, Ch2_Brass: this.mats.brassBright };
+      ch2Crown.traverse((n) => {
+        if (!n.isMesh) return;
+        n.castShadow = true;
+        n.receiveShadow = true;
+        const mn = n.material && n.material.name ? n.material.name : "";
+        if (m2[mn]) n.material = m2[mn];
+      });
+      this.cabinet.add(ch2Crown);
+    }
 
     // 1. Hexagonal Stepped Gilt-Bronze & Midnight-Indigo Plinth + Contact AO
     this.addContactShadow(this.cabinet, 0, 0, 1.88, 1.88, 0.78, 0.019);
@@ -725,7 +740,7 @@
       this.addContactShadow(group, 2.32, -0.45, 0.40, 0.34, 0.74, 0.004);
       group.add(candles);
     }
-    const cLight = new THREE.PointLight(0xffb85c, 0.38, 4.4, 1.9);
+    const cLight = new THREE.PointLight(0xffb85c, 0.82, 5.2, 1.7);
     cLight.position.set(2.32, 0.94, -0.45);
     group.add(cLight);
 
@@ -734,6 +749,20 @@
   proto.buildCh3Pagoda = function() {
     this.cabinet = new THREE.Group();
     this.scene.add(this.cabinet);
+
+    // Mount sculpted Blender Vietnamese imperial pagoda ribbed roof tiles, dougong brackets & gilded lotus plinth
+    const ch3Roof = window.AAA_ASSETS ? window.AAA_ASSETS.getBakedGLB("cabinet_ch3_pagoda_eaves") : null;
+    if (ch3Roof) {
+      const m3 = { Ch3_RoofTile: this.mats.celadon, Ch3_Ebony: this.mats.ebony, Ch3_Brass: this.mats.brassBright, Ch3_Cinnabar: this.mats.cinnabar };
+      ch3Roof.traverse((n) => {
+        if (!n.isMesh) return;
+        n.castShadow = true;
+        n.receiveShadow = true;
+        const mn = n.material && n.material.name ? n.material.name : "";
+        if (m3[mn]) n.material = m3[mn];
+      });
+      this.cabinet.add(ch3Roof);
+    }
 
     // 1. Carved Ebony & Celadon Lotus Pedestal Base + Soft Contact AO
     this.addContactShadow(this.cabinet, 0, 0, 1.86, 1.86, 0.78, 0.019);
@@ -805,7 +834,7 @@
 
     // 4. Upper Pavilion Tier (y = 2.28): Backlit warm rice-paper lantern behind dark carved walnut latticework
     const paperTex = T.createRicePaperTexture();
-    const paperMat = new THREE.MeshStandardMaterial({ map: paperTex, emissive: 0xffdfa0, emissiveMap: paperTex, emissiveIntensity: 1.25, roughness: 0.85, metalness: 0.0 });
+    const paperMat = new THREE.MeshStandardMaterial({ color: 0xf4dca8, map: paperTex, emissive: 0xd98a38, emissiveMap: paperTex, emissiveIntensity: 0.62, roughness: 0.88, metalness: 0.0 });
     const paperCore = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.70, 1.04), paperMat);
     paperCore.position.set(0, 2.30, 0);
     this.cabinet.add(paperCore);
@@ -814,8 +843,8 @@
     this.cabinet.add(lanternInnerLight);
     this.addBloomHalo(this.cabinet, 0, 2.30, 0.62, 1.35, 0xffcf86, 0.22);
 
-    const walnutLatticeMat = new THREE.MeshBasicMaterial({ color: 0x3a2214 });
-    const latticeFrameMat = new THREE.MeshBasicMaterial({ color: 0x2a170d });
+    const walnutLatticeMat = this.mats.walnut;
+    const latticeFrameMat = this.mats.ebony;
     const addLatticeFace = (w, h, px, py, pz, ry) => {
       const fg = new THREE.Group();
       fg.position.set(px, py, pz); fg.rotation.y = ry;

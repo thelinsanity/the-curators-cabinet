@@ -20,7 +20,8 @@ window.THREE_ADDONS = {
   OutputPass,
 };
 
-const PBR_SETS = ["rosewood", "walnut", "brass_metal", "jade_stone", "velvet", "plaster"];
+const PBR_SETS = ["rosewood", "walnut", "brass_metal", "jade_stone", "velvet", "plaster", "indigo_lacquer", "leather_blotter"];
+const BAKED_GLBS = ["curator_study_shell", "cabinet_ch1_ornate_frame", "cabinet_ch2_crown_filigree", "cabinet_ch3_pagoda_eaves"];
 const ART_LIST = {
   rainy_hanoi_window: "assets/art/rainy_hanoi_window.webp",
   vietnamese_scroll: "assets/art/vietnamese_scroll.webp",
@@ -51,6 +52,8 @@ const AAA = {
   pbr: {},
   art: {},
   models: {},
+  bakedGlbs: {},
+  lightmapStudy: null,
   stats: {
     hdriLoaded: false,
     pbrSetsLoaded: 0,
@@ -95,6 +98,12 @@ const AAA = {
    * Clone a preloaded Poly Haven glTF model, normalize scale, ground min.y cleanly to y=0,
    * center X/Z to 0, enable shadows, and optionally upgrade glass or metalness.
    */
+  getBakedGLB(id) {
+    const proto = this.bakedGlbs[id];
+    if (!proto) return null;
+    return proto.clone(true);
+  },
+
   placeModel(id, opts = {}) {
     const proto = this.models[id];
     if (!proto) return null;
@@ -144,10 +153,14 @@ const AAA = {
         const mats = Array.isArray(node.material) ? node.material : [node.material];
         const newMats = mats.map((m) => {
           const matName = ((m.name || "") + " " + (node.name || "")).toLowerCase();
+          const isOpaquePart = /handle|frame|rim|metal|wood|brass|ring|base|stand|cork|lid|dropper|label|clamp|burner|seal/.test(matName) && !/content|liquid|lens/.test(matName);
           const isGlassLike =
-            opts.forceGlass ||
-            /glass|bottle|flask|beaker|jar|vial|lens|chimney|globe|liquid/.test(matName) ||
-            (m.transparent && m.opacity < 0.92);
+            !isOpaquePart && (
+              opts.forceGlass ||
+              /lens|bottle|flask|beaker|jar|vial|chimney|globe|liquid/.test(matName) ||
+              (/glass/.test((m.name || "").toLowerCase())) ||
+              (m.transparent && m.opacity < 0.92)
+            );
 
           if (opts.glassOverride && isGlassLike) {
             const tint = glassColors
@@ -163,21 +176,21 @@ const AAA = {
               }
               const isLiquid = /content|wine|liquid/.test(nm);
               return new THREE.MeshPhysicalMaterial({
-                color: new THREE.Color(tint).multiplyScalar(isLiquid ? 1.3 : 1.9),
-                emissive: new THREE.Color(tint).multiplyScalar(isLiquid ? 0.25 : 0.35),
-                emissiveIntensity: 1.0,
+                color: new THREE.Color(tint).multiplyScalar(isLiquid ? 0.72 : 0.85),
+                emissive: new THREE.Color(0x000000),
+                emissiveIntensity: 0.0,
                 attenuationColor: new THREE.Color(tint),
-                attenuationDistance: isLiquid ? 0.10 : 0.22,
-                transmission: 0.72,
-                thickness: isLiquid ? 0.18 : 0.12,
-                ior: 1.5,
-                roughness: 0.08,
-                metalness: 0.0,
-                clearcoat: 0.6,
-                clearcoatRoughness: 0.12,
-                envMapIntensity: 1.0,
+                attenuationDistance: isLiquid ? 0.14 : 0.28,
+                transmission: 0.0,
+                thickness: isLiquid ? 0.22 : 0.14,
+                ior: 1.52,
+                roughness: 0.09,
+                metalness: 0.04,
+                clearcoat: 0.85,
+                clearcoatRoughness: 0.08,
+                envMapIntensity: 1.35,
                 transparent: true,
-                opacity: 1.0,
+                opacity: 0.88,
               });
             }
             return new THREE.MeshPhysicalMaterial({
@@ -262,7 +275,7 @@ function loadScript(src) {
 }
 
 async function preloadAll() {
-  const totalTasks = 1 + PBR_SETS.length + Object.keys(ART_LIST).length + MODEL_LIST.length;
+  const totalTasks = 2 + PBR_SETS.length + Object.keys(ART_LIST).length + MODEL_LIST.length + BAKED_GLBS.length;
   let done = 0;
   const tick = (label) => {
     done++;
@@ -353,7 +366,37 @@ async function preloadAll() {
     );
   }));
 
-  await Promise.all([hdriPromise, ...pbrPromises, ...artPromises, ...modelPromises]);
+  // 5. Blender Cycles 2K Study GI Lightmap + Sculpted Architectural GLBs
+  const lmPromise = loadTextureSafe("assets/lightmaps/study_gi_2k.webp", true).then((tex) => {
+    if (tex) {
+      tex.flipY = false;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      AAA.lightmapStudy = tex;
+    }
+    tick("Cycles GI lightmap");
+  });
+
+  const bakedGlbPromises = BAKED_GLBS.map((id) => new Promise((resolve) => {
+    const url = `assets/models/${id}.glb`;
+    gltfLoader.load(
+      url,
+      (gltf) => {
+        AAA.bakedGlbs[id] = gltf.scene;
+        AAA.stats.modelsLoaded++;
+        tick(`Architecture: ${id}`);
+        resolve();
+      },
+      undefined,
+      () => {
+        AAA.stats.failed.push(url);
+        tick(`Skip: ${id}`);
+        resolve();
+      }
+    );
+  }));
+
+  await Promise.all([hdriPromise, lmPromise, ...pbrPromises, ...artPromises, ...modelPromises, ...bakedGlbPromises]);
   setLoadingStatus(95, "Assembling Curator's Study...");
 
   // Load classic game scripts in exact dependency order

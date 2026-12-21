@@ -126,6 +126,25 @@
     }
 
     // Spawn brass glint / golden sparkle burst when a puzzle locks into place
+    addCandleFlame(parent, x, y, z, scale = 1.0) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      const outerGeo = new THREE.SphereGeometry(0.024 * scale, 10, 10);
+      outerGeo.scale(0.68, 1.85, 0.68);
+      const outerMat = new THREE.MeshBasicMaterial({ color: 0xffa838, transparent: true, opacity: 0.90 });
+      const innerGeo = new THREE.SphereGeometry(0.013 * scale, 8, 8);
+      innerGeo.scale(0.65, 1.65, 0.65);
+      const innerMat = new THREE.MeshBasicMaterial({ color: 0xfff4cc });
+      const outer = new THREE.Mesh(outerGeo, outerMat);
+      outer.position.y = 0.032 * scale;
+      const inner = new THREE.Mesh(innerGeo, innerMat);
+      inner.position.y = 0.022 * scale;
+      g.add(outer, inner);
+      this.addBloomHalo(g, 0, 0.04 * scale, 0, 0.42 * scale, 0xffbe5c, 0.58);
+      parent.add(g);
+      return g;
+    }
+
     triggerGlintBurst(worldPos, colorHex = 0xffe296) {
       if (!this.glintParticles) return;
       const origin = worldPos ? new THREE.Vector3(worldPos.x, worldPos.y, worldPos.z) : new THREE.Vector3(0, 1.5, 0.85);
@@ -269,8 +288,10 @@
       const brPbr = AAA ? AAA.getPBR("brass_metal", 2, 2) : null;
       const jdPbr = AAA ? AAA.getPBR("jade_stone", 1.5, 1.5) : null;
       const velPbr = AAA ? AAA.getPBR("velvet", 3, 3) : null;
-      const plPbr = AAA ? AAA.getPBR("plaster", 4, 2) : null;
+      const plPbr = AAA ? AAA.getPBR("plaster", 3, 2) : null;
       const lacPbr = AAA ? AAA.getPBR("rosewood", 1.5, 1.5) : null;
+      const indPbr = AAA ? AAA.getPBR("indigo_lacquer", 2, 2) : null;
+      const lthPbr = AAA ? AAA.getPBR("leather_blotter", 2.5, 2) : null;
 
       this.contactShadowTex = T.createContactShadowTexture();
       this.glowHaloTex = T.createGlowHaloTexture();
@@ -278,7 +299,7 @@
 
       const makeLacquer = (hex, rough = 0.20, cc = 1.0, ccRough = 0.09) => new THREE.MeshPhysicalMaterial({
         color: hex,
-        ...(hex === 0x1a2c55 ? { emissive: new THREE.Color(0x0c1630), emissiveIntensity: 0.55 } : {}),
+
         normalMap: lacPbr ? lacPbr.normalMap : null,
         normalScale: new THREE.Vector2(0.18, 0.18),
         roughnessMap: lacPbr ? lacPbr.roughnessMap : null,
@@ -392,15 +413,26 @@
           envMapIntensity: 0.45,
         }),
         plasterWall: new THREE.MeshStandardMaterial({
-          color: 0x3b2e26,
+          color: 0xdfd3be,
           map: plPbr ? plPbr.map : null,
           normalMap: plPbr ? plPbr.normalMap : null,
-          normalScale: new THREE.Vector2(0.65, 0.65),
+          normalScale: new THREE.Vector2(0.75, 0.75),
           roughnessMap: plPbr ? plPbr.roughnessMap : null,
           aoMap: plPbr ? plPbr.aoMap : null,
-          roughness: 0.88,
+          roughness: 0.86,
           metalness: 0.02,
-          envMapIntensity: 0.35,
+          envMapIntensity: 0.48,
+        }),
+        leatherBlotter: new THREE.MeshStandardMaterial({
+          color: 0xd0e2d6,
+          map: lthPbr ? lthPbr.map : null,
+          normalMap: lthPbr ? lthPbr.normalMap : null,
+          normalScale: new THREE.Vector2(0.72, 0.72),
+          roughnessMap: lthPbr ? lthPbr.roughnessMap : null,
+          aoMap: lthPbr ? lthPbr.aoMap : null,
+          roughness: 0.62,
+          metalness: 0.04,
+          envMapIntensity: 0.52,
         }),
         jade: new THREE.MeshPhysicalMaterial({
           color: 0x198556,
@@ -437,7 +469,19 @@
           color: 0xb81424, emissive: 0x42040a, emissiveIntensity: 0.45,
           roughness: 0.10, metalness: 0.08, clearcoat: 1.0, clearcoatRoughness: 0.05
         }),
-        indigo: makeLacquer(0x1a2c55, 0.32, 0.80, 0.16),
+        indigo: new THREE.MeshPhysicalMaterial({
+          color: 0xc8d8f0,
+          map: indPbr ? indPbr.map : null,
+          normalMap: indPbr ? indPbr.normalMap : null,
+          normalScale: new THREE.Vector2(0.32, 0.32),
+          roughnessMap: indPbr ? indPbr.roughnessMap : null,
+          aoMap: indPbr ? indPbr.aoMap : null,
+          roughness: 0.28,
+          metalness: 0.14,
+          clearcoat: 0.88,
+          clearcoatRoughness: 0.12,
+          envMapIntensity: 1.25,
+        }),
         celadon: new THREE.MeshPhysicalMaterial({
           color: 0x1d634a,
           map: jdPbr ? jdPbr.map : null,
@@ -467,57 +511,82 @@
 
     buildEnvironment() {
       // Lighting: Sculptural ACESFilmic warm tungsten key + cool Hanoi moonlight rim (NO flat ambient wash)
-      const amb = new THREE.AmbientLight(0x221a16, 0.26);
+      const amb = new THREE.AmbientLight(0x2a1f18, 0.32);
       this.scene.add(amb);
 
-      const hemi = new THREE.HemisphereLight(0xffe6c2, 0x261c16, 0.55);
+      const hemi = new THREE.HemisphereLight(0xffebd0, 0x2c2018, 0.72);
       this.scene.add(hemi);
 
-      // Primary warm tungsten desk lamp SpotLight (upper-left front)
-      // Warm amber key from front-left-upper 45deg (matches the left oil lamp), controlled intensity
-      this.keyLight = new THREE.SpotLight(0xffb86e, 2.4, 20, Math.PI * 0.40, 0.74, 1.15);
-      this.keyLight.position.set(-3.1, 4.3, 3.5);
-      this.keyLight.target.position.set(0.1, 1.2, 0);
+      // Primary warm golden tungsten museum key SpotLight (upper-left front, 2048x2048 soft shadows)
+      this.keyLight = new THREE.SpotLight(0xffc27a, 3.1, 22, Math.PI * 0.42, 0.72, 1.05);
+      this.keyLight.position.set(-3.1, 4.4, 3.6);
+      this.keyLight.target.position.set(0.05, 1.25, 0);
       this.keyLight.castShadow = true;
       this.keyLight.shadow.mapSize.set(2048, 2048);
-      this.keyLight.shadow.bias = -0.0004;
+      this.keyLight.shadow.bias = -0.00035;
       this.scene.add(this.keyLight, this.keyLight.target);
 
-      // Restrained warm bounced front fill (preserves shadow contrast while keeping puzzles crisp)
-      // Gentle warm front-fill centered on the puzzle fronts so the front-center reads clearly
-      const frontFill = new THREE.PointLight(0xffc48a, 0.9, 11, 1.55);
-      frontFill.position.set(-0.35, 2.05, 3.7);
+      // Warm bounced front fill so puzzle reliefs & brass filigree sparkle cleanly
+      const frontFill = new THREE.PointLight(0xffcb92, 1.15, 12, 1.45);
+      frontFill.position.set(-0.25, 2.15, 3.85);
       this.frontFill = frontFill;
       this.scene.add(frontFill);
 
-      // Right side: subtle cool-blue moonlight from the rainy Hanoi window (no warm right blast)
-      const rightFill = new THREE.PointLight(0x6fa8dc, 0.30, 7.0, 1.9);
-      rightFill.position.set(3.3, 2.5, -1.3);
+      // Cool moonlit blue fill from the French-colonial rainy Hanoi window (warm/cool ArtStation contrast!)
+      const rightFill = new THREE.PointLight(0x78b6ec, 0.65, 8.5, 1.6);
+      rightFill.position.set(3.1, 2.8, -1.6);
       this.rightMoonFill = rightFill;
       this.scene.add(rightFill);
 
-      // Left-side subtle cool-warm inspection fill
-      const leftFill = new THREE.PointLight(0xffc890, 0.30, 8.0, 1.8);
-      leftFill.position.set(-3.25, 2.2, 0.5);
+      // Left-side warm study bounce
+      const leftFill = new THREE.PointLight(0xffc888, 0.55, 8.5, 1.6);
+      leftFill.position.set(-3.25, 2.3, 0.6);
       this.scene.add(leftFill);
 
       // Crisp cool moonlit blue rim light from rear-right mullioned window
-      this.rimLight = new THREE.DirectionalLight(0x88b8ff, 0.9);
+      this.rimLight = new THREE.DirectionalLight(0x8ec0ff, 1.25);
       this.rimLight.position.set(3.6, 3.85, -4.6);
       this.scene.add(this.rimLight);
 
-      // Oiled rosewood curator's desk (world-scale tiling, bump + satin roughness, chamfered trim)
-      const tableTop = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.24, 5.6), this.mats.deskRosewood);
-      tableTop.position.set(0, -0.12, 0);
-      tableTop.receiveShadow = true;
-      this.scene.add(tableTop);
-
-      // Molded front & side brass-inlaid desk edge trim
-      const frontLip = new THREE.Mesh(new THREE.BoxGeometry(8.88, 0.06, 0.08), this.mats.ebony);
-      frontLip.position.set(0, -0.02, 2.82);
-      const frontBrass = new THREE.Mesh(new THREE.BoxGeometry(8.84, 0.018, 0.03), this.mats.brass);
-      frontBrass.position.set(0, 0.004, 2.75);
-      this.scene.add(frontLip, frontBrass);
+      // === BLENDER 4.2.5 CYCLES 2K GI BAKED SCULPTED CURATOR'S STUDY SHELL ===
+      const AAA_SHELL = window.AAA_ASSETS;
+      const studyShell = AAA_SHELL ? AAA_SHELL.getBakedGLB("curator_study_shell") : null;
+      const studyLM = AAA_SHELL ? AAA_SHELL.lightmapStudy : null;
+      if (studyShell) {
+        const lmIntensity = 1.65;
+        const makeStudyMat = (baseMat, tintHex) => {
+          const m = baseMat.clone();
+          if (tintHex !== undefined) m.color.setHex(tintHex);
+          if (studyLM) {
+            m.lightMap = studyLM;
+            m.lightMapIntensity = lmIntensity;
+          }
+          m.needsUpdate = true;
+          return m;
+        };
+        const slotMap = {
+          Study_Plaster:  makeStudyMat(this.mats.plasterWall, 0xede2cf),
+          Study_Walnut:   makeStudyMat(this.mats.walnut, 0xb88b66),
+          Study_Rosewood: makeStudyMat(this.mats.deskRosewood, 0x9e6344),
+          Study_Ebony:    makeStudyMat(this.mats.ebony, 0x4c372c),
+          Study_Brass:    makeStudyMat(this.mats.brass, 0xe8be6a),
+          Study_Leather:  makeStudyMat(this.mats.leatherBlotter, 0xd8ece0),
+        };
+        studyShell.traverse((node) => {
+          if (!node.isMesh) return;
+          node.receiveShadow = true;
+          node.castShadow = false;
+          const mName = node.material && node.material.name ? node.material.name : "";
+          if (slotMap[mName]) node.material = slotMap[mName];
+        });
+        this.scene.add(studyShell);
+        this.studyShell = studyShell;
+      } else {
+        const tableTop = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.24, 5.6), this.mats.deskRosewood);
+        tableTop.position.set(0, -0.12, 0);
+        tableTop.receiveShadow = true;
+        this.scene.add(tableTop);
+      }
 
       // Warm golden desk-lamp light pool on table surface
       const lampPoolMat = new THREE.MeshBasicMaterial({
@@ -549,25 +618,15 @@
       const wainMat = this.mats.walnut;
       const upperWallMat = this.mats.plasterWall;
 
-      // Back wall upper plaster + lower carved walnut wainscoting + projecting dado rail
-      const backUpper = new THREE.Mesh(new THREE.PlaneGeometry(18, 7.6), upperWallMat);
-      backUpper.position.set(0, 5.4, -3.55);
-      const backWainscot = new THREE.Mesh(new THREE.PlaneGeometry(18, 2.6), wainMat);
-      backWainscot.position.set(0, 0.9, -3.50);
-      const dadoRail = new THREE.Mesh(new THREE.BoxGeometry(18, 0.10, 0.12), this.mats.rosewood);
-      dadoRail.position.set(0, 2.22, -3.46);
-      const dadoBrass = new THREE.Mesh(new THREE.BoxGeometry(18, 0.018, 0.13), this.mats.bronze);
-      dadoBrass.position.set(0, 2.275, -3.45);
-      this.scene.add(backUpper, backWainscot, dadoRail, dadoBrass);
-
-      // Left & right warm wood study return walls so orbiting feels inside a real study
-      const leftWain = new THREE.Mesh(new THREE.PlaneGeometry(12, 8.5), wainMat);
-      leftWain.rotation.y = Math.PI / 2;
-      leftWain.position.set(-5.6, 2.8, 0.5);
-      const rightWain = new THREE.Mesh(new THREE.PlaneGeometry(12, 8.5), wainMat);
-      rightWain.rotation.y = -Math.PI / 2;
-      rightWain.position.set(5.6, 2.8, 0.5);
-      this.scene.add(leftWain, rightWain);
+      if (!this.studyShell) {
+        const backUpper = new THREE.Mesh(new THREE.PlaneGeometry(18, 7.6), upperWallMat);
+        backUpper.position.set(0, 5.4, -3.55);
+        const backWainscot = new THREE.Mesh(new THREE.PlaneGeometry(18, 2.6), wainMat);
+        backWainscot.position.set(0, 0.9, -3.50);
+        const dadoRail = new THREE.Mesh(new THREE.BoxGeometry(18, 0.10, 0.12), this.mats.rosewood);
+        dadoRail.position.set(0, 2.22, -3.46);
+        this.scene.add(backUpper, backWainscot, dadoRail);
+      }
 
       // Recessed Built-In Mahogany Bookshelf (left back wall) packed with leather-bound volumes
       const shelfTex = T.createBookshelfTexture();
@@ -689,8 +748,21 @@
       const valance = new THREE.Mesh(makePleatedDrape(2.75, 0.34, 9, 0.045, 99), drapeMat);
       valance.position.set(0, 1.40, 0.24);
       winGroup.add(winPane, winJambL, winJambR, winHeader, winSill, drapeL, drapeR, rod, finL, finR, tieL, tieR, hookL, hookR, valance);
-      // Soft atmospheric moonlight bloom glow from window
-      this.addBloomHalo(winGroup, 0.25, 0.45, 0.18, 3.2, 0x6ab4e8, 0.22);
+      // Soft atmospheric moonlight bloom glow + volumetric rain-moon shaft from window
+      this.addBloomHalo(winGroup, 0.15, 0.35, 0.20, 3.4, 0x7ac2f5, 0.24);
+      const shaftMat = new THREE.MeshBasicMaterial({
+        map: this.glowHaloTex,
+        color: 0x8cc8ff,
+        transparent: true,
+        opacity: 0.11,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      const moonShaft = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 5.2), shaftMat);
+      moonShaft.position.set(-0.55, -0.85, 1.95);
+      moonShaft.rotation.set(-0.58, -0.35, 0.22);
+      winGroup.add(moonShaft);
       this.scene.add(winGroup);
 
       // Soft Bokeh Floating Golden Dust Motes in the warm study lamp beam
@@ -764,8 +836,9 @@
         this.addContactShadow(this.chapterProps, -2.18, 0.45, 0.48, 0.48, 0.78, 0.004);
         this.chapterProps.add(oilLamp);
       }
-      const lampLight = new THREE.PointLight(0xffc978, 1.55, 7.5, 1.65);
-      lampLight.position.set(-1.95, 1.18, 0.62);
+      this.addCandleFlame(this.chapterProps, -2.18, 1.37, 0.45, 1.35);
+      const lampLight = new THREE.PointLight(0xffc978, 2.0, 8.5, 1.55);
+      lampLight.position.set(-1.95, 1.32, 0.58);
       this.chapterProps.add(lampLight);
 
       // Left Foreground: Antique Brass Pocket Watch (vintage_pocket_watch) resting flat on desk
@@ -794,14 +867,14 @@
         this.addContactShadow(this.chapterProps, 2.08, 0.62, 0.42, 0.36, 0.76, 0.004);
         this.chapterProps.add(candles);
       }
-      const candleLight = new THREE.PointLight(0xffb454, 0.40, 4.2, 1.9);
-      candleLight.position.set(2.08, 0.96, 0.62);
+      const candleLight = new THREE.PointLight(0xffb454, 0.85, 5.2, 1.7);
+      candleLight.position.set(2.08, 0.98, 0.62);
       this.chapterProps.add(candleLight);
 
       // Right Foreground: Antique Brass Magnifying Glass lying FLAT on the rosewood desk
       const mag = AAA.placeModel("magnifying_glass_01", {
         targetMaxDim: 0.62, x: 1.72, y: 0.004, z: 1.12, localRotX: Math.PI / 2, rotY: -0.68,
-        glassOverride: true, glassTint: 0x9ad8c6, glassOpacity: 0.55, envMapIntensity: 1.35
+        envMapIntensity: 1.45
       });
       if (mag) {
         this.addContactShadow(this.chapterProps, 1.72, 1.12, 0.36, 0.24, 0.65, 0.004);
@@ -831,6 +904,20 @@
         corner.scale.set(sx, 1, sz);
         this.cabinet.add(corner);
       });
+
+      // Mount sculpted Blender beveled cornice, waist belt, plinth collar & hammered brass corner bosses
+      const ch1Frame = window.AAA_ASSETS ? window.AAA_ASSETS.getBakedGLB("cabinet_ch1_ornate_frame") : null;
+      if (ch1Frame) {
+        const fMap = { Ch1_Ebony: this.mats.ebony, Ch1_Oxblood: this.mats.oxblood, Ch1_Brass: this.mats.brassBright };
+        ch1Frame.traverse((n) => {
+          if (!n.isMesh) return;
+          n.castShadow = true;
+          n.receiveShadow = true;
+          const mn = n.material && n.material.name ? n.material.name : "";
+          if (fMap[mn]) n.material = fMap[mn];
+        });
+        this.cabinet.add(ch1Frame);
+      }
 
       // Lower plinth body (y = 0.14 .. 1.04)
       const plinth = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.90, 1.52), this.curShell);
